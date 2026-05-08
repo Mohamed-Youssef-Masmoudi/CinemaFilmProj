@@ -1,0 +1,431 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}CinéMax — Now Showing{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        /* ── HERO ── */
+        .hero {
+            min-height: 95vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 50%, #0a0a0f 100%);
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 30% 60%, rgba(201,168,76,0.08) 0%, transparent 55%),
+                radial-gradient(ellipse at 75% 30%, rgba(192,57,43,0.06) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* Vertical film strip decoration */
+        .film-decoration {
+            position: absolute;
+            top: 0;
+            right: 8%;
+            width: 60px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 20px 15px;
+            opacity: 0.12;
+        }
+
+        .film-frame {
+            flex: 1;
+            border: 2px solid var(--gold);
+            border-radius: 2px;
+            min-height: 60px;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            padding: 4rem 5%;
+            max-width: 700px;
+        }
+
+        .hero-tag {
+            color: var(--gold);
+            font-size: 0.8rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .hero-tag::before {
+            content: '';
+            width: 40px;
+            height: 1px;
+            background: var(--gold);
+            display: inline-block;
+        }
+
+        .hero-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3.5rem, 8vw, 7rem);
+            line-height: 0.95;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-title .line-gold { color: var(--gold); display: block; }
+        .hero-title .line-white { color: var(--text); display: block; }
+        .hero-title .line-outline {
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(255,255,255,0.3);
+            display: block;
+        }
+
+        .hero-desc {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            line-height: 1.7;
+            max-width: 500px;
+            margin-bottom: 2.5rem;
+            font-style: italic;
+        }
+
+        .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+        .btn-hero-primary {
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: var(--dark);
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 3px;
+            font-size: 1.1rem;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn-hero-primary:hover { transform:translateY(-3px); box-shadow:0 15px 40px rgba(201,168,76,0.4); color:var(--dark); }
+
+        .btn-hero-secondary {
+            border: 1px solid rgba(255,255,255,0.2);
+            color: var(--text);
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 3px;
+            font-size: 1.1rem;
+            padding: 1rem 2.5rem;
+            border-radius: 2px;
+            background: transparent;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.3s;
+        }
+
+        .btn-hero-secondary:hover { border-color:var(--gold); color:var(--gold); }
+
+        .hero-stats {
+
+            bottom: 3rem;
+            left: 5%;
+            display: flex;
+            gap: 3rem;
+            z-index: 2;
+        }
+
+        .stat-item { text-align: center; }
+        .stat-number { font-family:'Bebas Neue',sans-serif; font-size:2.2rem; color:var(--gold); letter-spacing:2px; line-height:1; }
+        .stat-label { color:var(--text-muted); font-size:0.75rem; letter-spacing:2px; text-transform:uppercase; margin-top:0.2rem; }
+
+        /* ── SECTION ── */
+        .section { padding: 5rem 5%; }
+
+        .section-header { margin-bottom: 3rem; }
+        .section-tag { color:var(--gold); font-size:0.8rem; letter-spacing:4px; text-transform:uppercase; margin-bottom:0.75rem; display:flex; align-items:center; gap:0.75rem; }
+        .section-tag::before { content:''; width:30px; height:1px; background:var(--gold); }
+        .section-title { font-family:'Bebas Neue',sans-serif; font-size:3rem; letter-spacing:2px; color:var(--text); line-height:1; }
+
+        /* ── MOVIE CARDS ── */
+        .movies-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.5rem; }
+
+        .movie-card {
+            background: var(--dark-3);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 4px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: pointer;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(201,168,76,0.4);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        }
+
+        .movie-poster {
+            aspect-ratio: 2/3;
+            background: var(--dark-4);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .movie-poster-bg {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--dark-4) 0%, var(--dark-3) 100%);
+        }
+
+        .movie-poster-icon {
+            position: relative;
+            z-index: 1;
+            font-size: 3rem;
+            color: rgba(201,168,76,0.2);
+        }
+
+        .movie-badge {
+            position: absolute;
+            top: 0.75rem;
+            left: 0.75rem;
+            background: var(--red);
+            color: #fff;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            padding: 0.2rem 0.5rem;
+            border-radius: 1px;
+            z-index: 2;
+        }
+
+        .movie-rating {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background: rgba(0,0,0,0.8);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            padding: 0.2rem 0.5rem;
+            border-radius: 1px;
+            z-index: 2;
+        }
+
+        .movie-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            display: flex;
+            align-items: flex-end;
+            padding: 1rem;
+            z-index: 3;
+        }
+
+        .movie-card:hover .movie-overlay { opacity: 1; }
+
+        .btn-watch {
+            width: 100%;
+            background: var(--gold);
+            color: var(--dark);
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 2px;
+            font-size: 0.9rem;
+            border: none;
+            padding: 0.6rem;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .movie-info { padding: 1rem; }
+        .movie-title { font-family:'Bebas Neue',sans-serif; font-size:1.1rem; letter-spacing:1px; color:var(--text); margin-bottom:0.3rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .movie-genre { color:var(--text-muted); font-size:0.85rem; font-style:italic; }
+        .movie-meta { display:flex; justify-content:space-between; align-items:center; margin-top:0.5rem; }
+        .movie-year { color:var(--gold); font-size:0.8rem; letter-spacing:1px; }
+        .movie-duration { color:var(--text-muted); font-size:0.8rem; }
+
+        /* ── CATEGORIES ── */
+        .categories-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:1rem; }
+
+        .category-card {
+            background: var(--dark-3);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 4px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .category-card:hover { border-color:var(--gold); transform:translateY(-4px); }
+        .category-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+        .category-name { font-family:'Bebas Neue',sans-serif; letter-spacing:2px; font-size:1rem; color:var(--text); }
+
+        /* ── DIVIDER ── */
+        .gold-divider { border:none; border-top:1px solid rgba(201,168,76,0.15); margin:0; }
+
+        /* ── WELCOME BANNER ── */
+        .welcome-banner {
+            background: linear-gradient(135deg, rgba(201,168,76,0.1), rgba(201,168,76,0.05));
+            border: 1px solid rgba(201,168,76,0.2);
+            border-radius: 4px;
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin: 2rem 5% 0;
+        }
+
+        .welcome-icon { font-size: 2rem; color: var(--gold); }
+        .welcome-text h5 { font-family:'Bebas Neue',sans-serif; letter-spacing:2px; color:var(--gold); font-size:1.2rem; margin:0; }
+        .welcome-text p { color:var(--text-muted); font-size:0.95rem; margin:0; }
+    </style>
+{% endblock %}
+
+{% block body %}
+
+    <!-- WELCOME BANNER (if logged in) -->
+    {% if app.user %}
+        <div class="welcome-banner">
+            <div class="welcome-icon"><i class="fas fa-film"></i></div>
+            <div class="welcome-text">
+                <h5>Welcome Back, {{ app.user.email }}</h5>
+                <p>Your cinema experience awaits — browse our latest releases below.</p>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="film-decoration">
+            {% for i in 1..8 %}<div class="film-frame"></div>{% endfor %}
+        </div>
+
+        <div class="hero-content">
+            <div class="hero-tag">Now Showing 2025</div>
+            <h1 class="hero-title">
+                <span class="line-gold">Experience</span>
+                <span class="line-white">Cinema</span>
+                <span class="line-outline">Redefined</span>
+            </h1>
+            <p class="hero-desc">
+                Discover the finest films, from timeless classics to the latest blockbusters.
+                Your next great cinema experience is just one click away.
+            </p>
+            <div class="hero-actions">
+                <a href="#now-showing" class="btn-hero-primary">
+                    <i class="fas fa-play"></i> Browse Films
+                </a>
+                <a href="#categories" class="btn-hero-secondary">
+                    <i class="fas fa-th-large"></i> Categories
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-stats">
+            <div class="stat-item">
+                <div class="stat-number">500+</div>
+                <div class="stat-label">Films</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">4K</div>
+                <div class="stat-label">Quality</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">50+</div>
+                <div class="stat-label">Genres</div>
+            </div>
+        </div>
+    </section>
+
+    <hr class="gold-divider">
+
+    <!-- NOW SHOWING -->
+    <section class="section" id="now-showing">
+        <div class="section-header">
+            <div class="section-tag">This Week</div>
+            <div class="section-title">Now Showing</div>
+        </div>
+
+        <div class="movies-grid">
+            {% set movies = [
+                {title: 'Dune: Part Two', genre: 'Sci-Fi / Epic', year: '2024', duration: '2h 46m', badge: 'HOT', rating: '8.5', color: '#c9a84c'},
+                {title: 'Oppenheimer', genre: 'Biography / Drama', year: '2023', duration: '3h 00m', badge: 'AWARD', rating: '8.9', color: '#c0392b'},
+                {title: 'Inception', genre: 'Thriller / Sci-Fi', year: '2010', duration: '2h 28m', badge: 'CLASSIC', rating: '8.8', color: '#2980b9'},
+                {title: 'The Batman', genre: 'Action / Crime', year: '2022', duration: '2h 56m', badge: 'NEW', rating: '7.8', color: '#34495e'},
+                {title: 'Interstellar', genre: 'Sci-Fi / Drama', year: '2014', duration: '2h 49m', badge: 'CLASSIC', rating: '8.7', color: '#16a085'},
+                {title: 'Poor Things', genre: 'Fantasy / Drama', year: '2023', duration: '2h 21m', badge: 'AWARD', rating: '7.9', color: '#8e44ad'},
+            ] %}
+
+            {% for movie in movies %}
+                <div class="movie-card">
+                    <div class="movie-poster">
+                        <div class="movie-poster-bg" style="background: linear-gradient(135deg, {{ movie.color }}22, var(--dark-4))"></div>
+                        <i class="fas fa-film movie-poster-icon"></i>
+                        <div class="movie-badge">{{ movie.badge }}</div>
+                        <div class="movie-rating">★ {{ movie.rating }}</div>
+                        <div class="movie-overlay">
+                            <button class="btn-watch"><i class="fas fa-play me-1"></i>Watch Now</button>
+                        </div>
+                    </div>
+                    <div class="movie-info">
+                        <div class="movie-title">{{ movie.title }}</div>
+                        <div class="movie-genre">{{ movie.genre }}</div>
+                        <div class="movie-meta">
+                            <span class="movie-year">{{ movie.year }}</span>
+                            <span class="movie-duration">{{ movie.duration }}</span>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <hr class="gold-divider">
+
+    <!-- CATEGORIES -->
+    <section class="section" id="categories" style="background: linear-gradient(to bottom, transparent, rgba(201,168,76,0.03), transparent)">
+        <div class="section-header">
+            <div class="section-tag">Browse By</div>
+            <div class="section-title">Categories</div>
+        </div>
+
+        <div class="categories-grid">
+            {% set cats = [
+                {name:'Action', icon:'💥', color:'#c0392b'},
+                {name:'Drama', icon:'🎭', color:'#8e44ad'},
+                {name:'Comedy', icon:'😄', color:'#f39c12'},
+                {name:'Horror', icon:'👻', color:'#2c3e50'},
+                {name:'Sci-Fi', icon:'🚀', color:'#2980b9'},
+                {name:'Romance', icon:'❤️', color:'#e74c3c'},
+                {name:'Thriller', icon:'🔪', color:'#1a1a24'},
+                {name:'Animation', icon:'🎨', color:'#16a085'},
+            ] %}
+            {% for cat in cats %}
+                <a href="#" class="category-card" style="border-top: 3px solid {{ cat.color }}40">
+                    <div class="category-icon">{{ cat.icon }}</div>
+                    <div class="category-name">{{ cat.name }}</div>
+                </a>
+            {% endfor %}
+        </div>
+    </section>
+
+{% endblock %}

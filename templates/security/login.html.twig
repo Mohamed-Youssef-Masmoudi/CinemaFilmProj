@@ -1,0 +1,264 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Login — CinéMax{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        .auth-wrapper {
+            min-height: calc(100vh - 140px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 1rem;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(201,168,76,0.05) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(192,57,43,0.05) 0%, transparent 50%);
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 440px;
+            background: #111118;
+            border: 1px solid rgba(201,168,76,0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.8);
+            animation: fadeUp 0.6s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity:0; transform:translateY(30px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        .auth-header {
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a1a24 100%);
+            border-bottom: 1px solid rgba(201,168,76,0.2);
+            padding: 2.5rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .auth-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.8rem;
+            letter-spacing: 6px;
+            color: var(--gold);
+            line-height: 1;
+        }
+
+        .auth-logo span { color: var(--red); }
+
+        .auth-subtitle {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 0.5rem;
+        }
+
+        .film-strip {
+            display: flex;
+            gap: 3px;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .film-hole {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(201,168,76,0.3);
+        }
+
+        .auth-body { padding: 2rem; }
+
+        .form-label-cinema {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+        }
+
+        .form-control-cinema {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 2px;
+            color: var(--text);
+            padding: 0.75rem 1rem;
+            font-family: 'Crimson Pro', serif;
+            font-size: 1rem;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .form-control-cinema:focus {
+            outline: none;
+            border-color: var(--gold);
+            background: rgba(201,168,76,0.05);
+            box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+            color: var(--text);
+        }
+
+        .form-control-cinema::placeholder { color: var(--text-muted); }
+
+        .input-icon-wrap {
+            position: relative;
+        }
+
+        .input-icon-wrap i {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .btn-login {
+            width: 100%;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: var(--dark);
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 3px;
+            font-size: 1.1rem;
+            border: none;
+            padding: 0.85rem;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 0.5rem;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(201,168,76,0.4);
+        }
+
+        .divider {
+            border: none;
+            border-top: 1px solid rgba(255,255,255,0.07);
+            margin: 1.5rem 0;
+        }
+
+        .auth-footer-text {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .auth-footer-text a {
+            color: var(--gold);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .auth-footer-text a:hover { color: var(--gold-light); }
+
+        .error-msg {
+            background: rgba(192,57,43,0.1);
+            border-left: 3px solid var(--red);
+            color: #e74c3c;
+            padding: 0.75rem 1rem;
+            border-radius: 2px;
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .remember-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-check-input-cinema {
+            accent-color: var(--gold);
+            width: 16px;
+            height: 16px;
+        }
+
+        .remember-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">CINÉ<span>MAX</span></div>
+                <div class="auth-subtitle">Member Sign In</div>
+                <div class="film-strip mt-2">
+                    {% for i in 1..7 %}
+                        <div class="film-hole"></div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="auth-body">
+                {% if error %}
+                    <div class="error-msg">
+                        <i class="fas fa-exclamation-circle me-2"></i>{{ error.messageKey|trans(error.messageData, 'security') }}
+                    </div>
+                {% endif %}
+
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label-cinema">Email Address</label>
+                        <div class="input-icon-wrap">
+                            <input type="email" name="_username" value="{{ last_username }}"
+                                   class="form-control-cinema"
+                                   placeholder="your@email.com" autocomplete="email" required>
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label-cinema">Password</label>
+                        <div class="input-icon-wrap">
+                            <input type="password" name="_password"
+                                   class="form-control-cinema"
+                                   placeholder="••••••••" autocomplete="current-password" required>
+                            <i class="fas fa-lock"></i>
+                        </div>
+                    </div>
+
+                    <div class="remember-row">
+                        <input type="checkbox" name="_remember_me" id="remember"
+                               class="form-check-input-cinema">
+                        <label for="remember" class="remember-label">Remember me</label>
+                    </div>
+
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                    <button type="submit" class="btn-login">
+                        <i class="fas fa-sign-in-alt me-2"></i>Enter the Cinema
+                    </button>
+                </form>
+
+                <hr class="divider">
+
+                <p class="auth-footer-text">
+                    New member? <a href="{{ path('app_register') }}">Create an account</a>
+                </p>
+            </div>
+        </div>
+    </div>
+{% endblock %}
